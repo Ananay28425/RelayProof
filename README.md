@@ -1,41 +1,41 @@
 # RelayProof
 
-**Verify whether a service request reaches its expected queue and starts its SLA after a Jira Service Management configuration change.**
+RelayProof helps Jira Service Management (JSM) Cloud administrators check whether requests reach the right queue and start the expected SLA after a configuration change.
 
-RelayProof is an Atlassian Forge app for Jira Service Management (JSM) Cloud. A service-project administrator defines synthetic requests, previews and approves their creation on a designated test desk, and examines what Jira reports. A change review brings evidence together across a baseline, a changed desk and a repair.
+The Forge app creates approved synthetic requests on a designated test desk and records what Jira reports. Administrators can compare results from before a change, after the change, and after a repair.
 
 ## The problem
 
-A request can exist in Jira while a team's queue excludes it. An SLA can start independently of queue membership. After changing a queue filter or related configuration, a service owner needs to know whether representative requests still reach the intended handoff.
+A request can exist in Jira and still be missing from the queue a team watches. Its SLA may start even when it never appears in that queue. RelayProof gives service owners a repeatable way to check those outcomes after changing a queue filter or related configuration.
 
-RelayProof records three separate checkpoints for each approved request:
+RelayProof checks each approved request in three places:
 
-1. **Request creation** — Jira returned the identity of the synthetic request.
-2. **Queue membership** — the expected queue returned the request within the observation window.
-3. **SLA start** — JSM recorded a qualifying start for the selected SLA metric.
+1. **Request creation:** Did Jira return the identity of the synthetic request?
+2. **Queue membership:** Did the expected queue return it within the observation window?
+3. **SLA start:** Did JSM record a qualifying start for the selected SLA metric?
 
-The app evaluates the queue's JQL as a separate diagnostic, retaining its result and timing independently of queue membership. Queue membership alone does not establish that an agent read or responded to the request.
+RelayProof also checks the queue's JQL and records that result and its timing separately. Finding a request in a queue does not establish that an agent read or responded to it.
 
 ## Current status
 
-The checkout contains a manual Forge workflow, fixture tests and a Custom UI build. The checked-in Forge app ID is a placeholder. Deployment, the six-request walkthrough on a live JSM site, and installation by an independent administrator still require verification. Local fixture tests do not establish live Jira behavior.
+The checkout contains the manual Forge workflow, fixture tests and a Custom UI build. The Forge app ID in the manifest is a placeholder. The app still needs a live deployment, the six-request JSM walkthrough and installation by an independent administrator. The local tests use fixtures.
 
 The manifest does not currently expose Rovo or MCP modules. Rovo read handlers exist in the code. The [SRS](RelayProof-SRS.md) defines the permission and evaluation checks required before enabling them.
 
 ## What a service owner can do
 
-- **Check setup.** Inspect the current user's access, available queues, request-type fields and an SLA reference before enabling a test desk.
-- **Create saved tests.** Select a request type, synthetic inputs, expected queue and SLA. Duplicate a test to make a second routing variant and inspect the differences.
-- **Preview and approve.** Review synthetic inputs, expected checkpoints and the number of persistent Jira requests before approving a run.
-- **Inspect evidence.** Open the native Jira issue and view the request, queue, filter and SLA observations with their status and timing.
-- **Review a change.** Bind required saved tests to a Jira work item, record a stage and compare baseline, changed and repaired results.
-- **Reconcile an uncertain create.** Inspect a potentially created request using the run marker and native issue details before deciding whether to make a fresh approval.
+- Check access, queues, request-type fields and an SLA reference before enabling a test desk.
+- Save a test with synthetic inputs, an expected queue and an SLA. Duplicate it to exercise a different routing option.
+- Preview the inputs, expected checkpoints and number of Jira requests before approving a run.
+- Open each Jira issue and inspect the status and timing of its request, queue, filter and SLA observations.
+- Link required tests to a Jira work item, record a stage and compare results across a change and its repair.
+- Reconcile an uncertain create using its run marker and Jira issue details before approving a fresh run.
 
 Synthetic requests are real Jira issues and remain subject to the test desk's notifications, automations and retention settings. Use a designated test project and synthetic data.
 
 ## Example: a routing regression
 
-This table describes the target live walkthrough. It is not a claim that it has already been completed.
+The planned walkthrough uses two request variants. It still needs to be run on a live JSM site.
 
 | Stage | Critical request | Standard control | First-response SLA |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ This table describes the target live walkthrough. It is not a claim that it has 
 | Changed desk | Absent in a complete final check | In the expected queue | Started for both |
 | Repaired desk | In the expected queue | In the expected queue | Started for both |
 
-Each result comes from a fresh synthetic request. Six issue keys let the reviewer inspect the observations in Jira and follow the repair.
+Each run creates a fresh request. The six issue keys let a reviewer inspect the observations in Jira and follow the repair.
 
 ## Architecture
 
@@ -71,13 +71,13 @@ The [architecture document](ARCHITECTURE.md) describes component contracts, SQL 
 - A designated test service project with a readable request type, queue and SLA.
 - A synthetic reference request in that project whose summary contains “test” and whose expected SLA is visible in JSM.
 
-For the paired example, the request type needs a native single-select routing field with two local options, such as Critical and Standard. Configure both to enter the same queue and start the same first-response SLA initially. RelayProof reads the site's field and option metadata. Required unsupported fields block the preview.
+For the paired example, use a request type with a native single-select routing field and two local options, such as Critical and Standard. Configure both to enter the same queue and start the same first-response SLA. RelayProof reads the site's field and option metadata. It blocks a preview when a required field is unsupported.
 
 See [Forge setup](https://developer.atlassian.com/platform/forge/) and [provisioning a development site](https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/).
 
 ## Build and install
 
-From the repository root:
+Run these commands from the repository root:
 
 ```sh
 npm ci
@@ -110,7 +110,7 @@ After installation, open **RelayProof** in the JSM project's navigation. The ins
 5. In native JSM, edit the queue filter to exclude Critical while retaining Standard. Declare the **Changed desk** revision, preview and approve a fresh pair, and wait for the final queue check. Inspect the two Jira issues and their SLA records.
 6. Restore the filter in JSM. Declare the **Repaired desk** revision and run the pair again. Open the comparison and inspect all six issue links and timestamps. Jira remains the place for the rollout decision.
 
-Use a small queue that fits on one page to demonstrate a verified absence. For option-only historical filter differences, enable the setting on the test desk and use a supported simple predicate such as `cf[10410] IN ("Critical", "Standard")`, using the site's actual field ID and option labels. Other expressions use digest-based drift detection.
+Use a small queue that fits on one page to demonstrate a verified absence. To retain option-only historical filter differences, enable the setting on the test desk and use a supported predicate such as `cf[10410] IN ("Critical", "Standard")`. Use your site's field ID and option labels. Other expressions use digest-based drift detection.
 
 ## How results are determined
 
@@ -130,7 +130,7 @@ The change review reports **Ready for review**, **Checks failed** or **Evidence 
 
 The manifest requests `read:jira-work`, `read:servicedesk-request` and `write:servicedesk-request`. The app uses the current user's Jira access for API calls and rechecks access when displaying protected evidence.
 
-Each run has a unique approval and marker. A conditional SQL update admits a request before the Jira create call. If the result is ambiguous, RelayProof searches for the marked issue and verifies its identity. A fresh preview and approval creates a separate run.
+Each run has a unique approval and marker. A conditional SQL update admits the request before the Jira create call. If the response is ambiguous, RelayProof searches for the marked issue and verifies its identity. A fresh preview and approval creates a separate run.
 
 Run evidence expires from RelayProof reads after 30 days. Scheduled maintenance purges expired rows in bounded batches. Native Jira issues follow the test desk's own retention process. The architecture document lists a known limitation where a throttled history permission check can currently make history appear empty.
 
@@ -152,7 +152,7 @@ ARCHITECTURE.md       Runtime design and qualification criteria
 
 ## Testing and judge access
 
-The fixture suite exercises field validation, timing, approvals, reconciliation, permission-related behavior and a simulated six-request workflow. It cannot establish hosted SQL concurrency, live Jira permissions, actual SLA behavior or installability on another site. Record the live site, app revision, actor, issue keys and observed outcomes against the [SRS acceptance matrix](RelayProof-SRS.md#7-release-acceptance-matrix).
+The fixture suite covers field validation, timing, approvals, reconciliation, permission-related behavior and a simulated six-request workflow. Hosted SQL concurrency, live Jira permissions, SLA behavior and installation on another site still need live checks. Record the site, app revision, actor, issue keys and outcomes against the [SRS acceptance matrix](RelayProof-SRS.md#7-release-acceptance-matrix).
 
 For judge access, the registered app owner must deploy the appropriate version, enable Forge sharing and generate an installation link. Verify installation and the walkthrough on a separate site with its own request type, queue, SLA and options. No judge installation link is included in this checkout. [Forge distribution](https://developer.atlassian.com/platform/forge/distribute-your-apps/)
 

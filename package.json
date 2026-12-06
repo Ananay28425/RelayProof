@@ -1,0 +1,24 @@
+{
+  "name": "relayproof",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "check": "node --check src/index.js && node --check ui/app.js && npm test && npm run build"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/bridge": "^7.4.0",
+    "@forge/events": "^3.0.11",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.11"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

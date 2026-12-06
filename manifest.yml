@@ -1,0 +1,45 @@
+modules:
+  jira:projectPage:
+    - key: relayproof-project
+      title: RelayProof
+      resource: project-ui
+      resolver:
+        function: project-resolver
+  sql:
+    - key: main
+      engine: mysql
+  trigger:
+    - key: relayproof-install
+      function: queue-schema
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+  consumer:
+    - key: relayproof-schema-consumer
+      queue: relayproof-schema
+      function: schema-maintenance
+  scheduledTrigger:
+    - key: relayproof-maintenance
+      function: schema-maintenance
+      interval: hour
+  function:
+    - key: project-resolver
+      handler: index.handler
+      timeoutSeconds: 30
+    - key: queue-schema
+      handler: index.queueSchema
+    - key: schema-maintenance
+      handler: index.maintain
+      timeoutSeconds: 55
+resources:
+  - key: project-ui
+    path: dist/ui
+permissions:
+  scopes:
+    - read:jira-work
+    - read:servicedesk-request
+    - write:servicedesk-request
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000
+  runtime:
+    name: nodejs22.x

@@ -8,6 +8,12 @@ The Forge app creates approved synthetic requests on a designated test desk and 
 
 A request can exist in Jira and still be missing from the queue a team watches. Its SLA may start even when it never appears in that queue. RelayProof gives service owners a repeatable way to check those outcomes after changing a queue filter or related configuration.
 
+Atlassian documents a Jira Service Management Cloud case where open requests appear in search but the project's open queues are empty. One cause is a resolution explicitly named `Unresolved`. Jira treats that value as a set resolution, while the queue filter expects the resolution field to be empty, so the requests stay out of the queue. [Atlassian Support: project queues are empty](https://support.atlassian.com/jira/kb/project-queues-in-jira-service-management-are-empty-and-not-showing-any-open-tickets/)
+
+Atlassian also documents cases where a configured SLA does not appear on an issue, including when the issue does not match the SLA goal's JQL. These are separate failure modes. RelayProof checks queue membership and SLA start separately so an administrator can see which part of the handoff needs attention. [Atlassian Support: SLAs are not displayed](https://support.atlassian.com/jira/kb/slas-configured-in-the-service-project-are-not-displayed-on-the-issues/)
+
+The walkthrough below exercises a queue filter that excludes one severity option. It uses fresh synthetic requests to check the same queue and SLA boundaries; it does not reproduce the resolution-field case.
+
 RelayProof checks each approved request in three places:
 
 1. **Request creation:** Did Jira return the identity of the synthetic request?
